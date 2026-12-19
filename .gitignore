@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Archivos generados
+dist/
+release/
+out/
+
+# Archivos de compilación
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Variables de entorno
+.env
+.env.*
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+vendor/ffmpeg/

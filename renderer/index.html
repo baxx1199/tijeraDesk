@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' blob: data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tijera</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="clips.css">
+</head>
+<body>
+<div class="home" id="home">
+  <header class="top">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+      <span>Tijera</span>
+    </div>
+    <span class="home-sub">Espacios de trabajo</span>
+    <div class="top-actions"><button id="home-ai" class="btn ghost" type="button">Ajustes de IA</button></div>
+  </header>
+  <div class="home-grid">
+    <aside class="panel ws-list">
+      <div class="ws-list-head"><h2>Espacios</h2><button id="ws-new" class="btn primary small-btn" type="button">Nuevo espacio</button></div>
+      <nav id="ws-nav" aria-label="Espacios de trabajo"></nav>
+    </aside>
+    <main class="panel ws-main" id="ws-main"></main>
+  </div>
+  <input type="file" id="home-file-input" multiple accept="video/*,image/*,audio/*" hidden>
+</div>
+
+<div class="app" id="editor" hidden>
+  <header class="top">
+    <button id="btn-home" class="btn ghost" type="button" title="Guardar y volver a los espacios">← Espacios</button>
+    <span class="ws-chip" id="ws-chip"><i class="ws-dot"></i><span></span></span>
+    <input id="proj-name" class="proj" value="" aria-label="Nombre del video">
+    <span id="save-status" class="save-status"></span>
+    <div class="top-actions">
+      <button id="btn-save" class="btn ghost" type="button" title="Guardar (Ctrl+S)">Guardar</button>
+      <button id="btn-undo" class="btn ghost" type="button" title="Deshacer (Ctrl+Z)">Deshacer</button>
+      <button id="btn-export" class="btn primary" type="button">Exportar</button>
+    </div>
+  </header>
+
+  <main class="work">
+    <aside class="panel side-l">
+      <div class="tabs" role="tablist">
+        <button class="tab on" type="button" data-tab="media" role="tab">Medios</button>
+        <button class="tab" type="button" data-tab="text" role="tab">Texto</button>
+        <button class="tab" type="button" data-tab="subs" role="tab">Subtítulos</button>
+        <button class="tab" type="button" data-tab="audio" role="tab">Audio</button>
+      </div>
+
+      <div class="tab-body" id="tab-media">
+        <label class="import" for="file-input"><strong>Importar</strong><span>Video, imagen o audio. También puedes arrastrarlos a la ventana.</span></label>
+        <input type="file" id="file-input" multiple accept="video/*,image/*,audio/*" hidden>
+        <p class="example">Lo que importes se guarda en la biblioteca de este espacio y sirve para todos sus videos. Usa <b>Encima</b> para poner una imagen o video sobre otro.</p>
+        <h4 id="bin-title">Biblioteca del espacio</h4>
+        <div id="bin-user" class="bin"></div>
+        <h4>Muestras</h4>
+        <div id="bin-gen" class="bin"></div>
+      </div>
+
+      <div class="tab-body" id="tab-text" hidden>
+        <p class="hint">El texto se añade donde está el cabezal y dura 3 s. Arrástralo en la vista previa para moverlo y usa las esquinas para cambiar su tamaño.</p>
+        <div id="text-presets" class="presets"></div>
+      </div>
+
+      <div class="tab-body" id="tab-subs" hidden>
+        <p class="hint">Escucha el audio de tus clips y escribe los subtítulos palabra por palabra. Todo ocurre en tu computadora.</p>
+        <div class="field"><label class="flabel" for="sub-lang">Idioma del audio</label>
+          <select id="sub-lang">
+            <option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option>
+            <option value="fr">Francés</option><option value="it">Italiano</option><option value="de">Alemán</option>
+            <option value="auto">Detectar automáticamente</option>
+          </select></div>
+        <div class="field"><label class="flabel" for="sub-model">Calidad</label>
+          <select id="sub-model">
+            <option value="rapido">Rápida · descarga de 77 MB</option>
+            <option value="preciso" selected>Precisa · descarga de 250 MB</option>
+            <option value="maximo">Máxima · descarga de 1,1 GB, más lenta</option>
+          </select></div>
+        <div class="field"><label class="flabel" for="sub-words">Palabras por línea <output id="o-sub-words">4</output></label>
+          <input type="range" id="sub-words" min="1" max="8" step="1" value="4"></div>
+        <label class="check" for="sub-music"><input type="checkbox" id="sub-music"> Incluir la pista de música</label>
+        <button id="sub-run" class="btn primary" type="button">Generar subtítulos</button>
+        <div id="sub-status" class="status" hidden><p id="sub-status-text"></p><div class="bar"><span id="sub-bar"></span></div></div>
+        <p id="sub-unavailable" class="example" hidden>Los subtítulos automáticos funcionan en la app de escritorio.</p>
+
+        <h4>Estilo de los subtítulos</h4>
+        <div id="cap-presets" class="tstyles"></div>
+        <label class="check" for="cap-hl"><input type="checkbox" id="cap-hl"> Resaltar la palabra que se dice</label>
+        <label class="check" for="cap-upper"><input type="checkbox" id="cap-upper"> Todo en mayúsculas</label>
+        <div class="field"><span class="flabel">Color de resaltado</span><div class="swatches" id="cap-hl-colors"></div></div>
+        <div class="field"><label class="flabel" for="cap-size">Tamaño <output id="o-cap-size"></output></label>
+          <input type="range" id="cap-size" min="0.03" max="0.14" step="0.002"></div>
+        <button id="cap-from-tpl" class="btn ghost" type="button">Usar el estilo de la plantilla</button>
+        <div class="row">
+          <button id="sub-srt" class="btn" type="button">Guardar .srt</button>
+          <button id="sub-clear" class="btn ghost danger-text" type="button">Borrar todos</button>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-audio" hidden>
+        <label class="import" for="file-audio"><strong>Importar música</strong><span>MP3, WAV, M4A u OGG</span></label>
+        <input type="file" id="file-audio" multiple accept="audio/*" hidden>
+        <div id="bin-audio" class="bin"></div>
+      </div>
+    </aside>
+
+    <section class="preview">
+      <div class="stage" id="stage"><canvas id="cv" width="1280" height="720" aria-label="Vista previa del video"></canvas></div>
+      <div class="transport">
+        <span class="tc"><b id="tc-now">00:00:00</b> <span id="tc-total">/ 00:00:00</span></span>
+        <button id="btn-play" class="play" type="button" aria-label="Reproducir"></button>
+        <div class="seg" id="aspect-seg">
+          <button type="button" data-aspect="16:9">16:9</button>
+          <button type="button" data-aspect="9:16">9:16</button>
+          <button type="button" data-aspect="1:1">1:1</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel insp" id="inspector"></aside>
+  </main>
+
+  <section class="panel timeline">
+    <div class="tl-tools">
+      <button id="tl-split" class="tbtn" type="button">Dividir <kbd>S</kbd></button>
+      <button id="tl-dup" class="tbtn" type="button">Duplicar</button>
+      <button id="tl-del" class="tbtn" type="button">Eliminar <kbd>Supr</kbd></button>
+      <span class="spacer"></span>
+      <label class="zoom" for="tl-zoom">Zoom <input type="range" id="tl-zoom" min="20" max="220" step="1" value="60"></label>
+    </div>
+    <div class="tl-scroll" id="tl-scroll"><div class="tl-inner" id="tl-inner"></div></div>
+  </section>
+</div>
+
+<div class="app clips-view" id="clips" hidden>
+  <header class="top">
+    <button id="cj-back" class="btn ghost" type="button" title="Guardar y volver a los espacios">← Espacios</button>
+    <span class="ws-chip" id="cj-chip"><i class="ws-dot"></i><span></span></span>
+    <input id="cj-name" class="proj" aria-label="Nombre de este trabajo de clips">
+    <div class="cj-steps" role="tablist" aria-label="Pasos">
+      <button type="button" data-step="setup" role="tab">1 · Ajustes</button>
+      <button type="button" data-step="review" role="tab">2 · Revisión</button>
+    </div>
+    <span id="cj-save" class="save-status"></span>
+    <div class="top-actions">
+      <button id="cj-ai" class="btn ghost" type="button">Ajustes de IA</button>
+      <button id="cj-go" class="btn primary" type="button">Generar clips</button>
+    </div>
+  </header>
+  <main class="cj-work">
+    <aside class="panel cj-side" id="cj-side"></aside>
+    <section class="cj-center">
+      <div class="stage" id="cj-stage"><canvas id="cj-cv" aria-label="Vista previa del clip"></canvas><p class="cj-stage-note" id="cj-stage-note" hidden></p></div>
+      <div class="cj-transport">
+        <span class="tc"><b id="cj-tc">00:00:00</b> <span id="cj-tc-total"></span></span>
+        <button id="cj-play" class="play" type="button" aria-label="Reproducir"></button>
+        <div class="seg" id="cj-fmt-tabs" aria-label="Formato de la vista previa"></div>
+      </div>
+      <div class="cj-scrub" id="cj-scrub" aria-label="Línea de tiempo del video fuente"></div>
+      <div class="cj-scrub-actions" id="cj-scrub-actions"></div>
+    </section>
+    <aside class="panel cj-insp" id="cj-insp"></aside>
+  </main>
+  <video id="cj-video" preload="auto" playsinline hidden></video>
+</div>
+
+<div class="modal" id="cj-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cj-modal-title">
+  <div class="sheet cj-sheet" id="cj-modal-body"></div>
+</div>
+
+<div id="media-box" aria-hidden="true"></div>
+
+<div class="modal" id="export-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ex-h1">
+  <div class="sheet">
+    <div id="ex-progress" class="field">
+      <h3 id="ex-h1">Exportando…</h3>
+      <p id="ex-phase" class="muted"></p>
+      <div class="bar"><span id="ex-bar"></span></div>
+      <p class="tc"><b id="ex-tc"></b> <span id="ex-total"></span></p>
+      <div class="row"><button id="ex-cancel" class="btn ghost" type="button">Cancelar</button></div>
+    </div>
+    <div id="ex-done" class="field" hidden>
+      <h3 id="ex-done-title">Tu video está listo</h3>
+      <video id="ex-video" controls playsinline hidden></video>
+      <p id="ex-info" class="muted small ex-info"></p>
+      <pre id="ex-err" class="ex-err" hidden></pre>
+      <div class="row">
+        <button id="ex-open" class="btn primary" type="button" hidden>Abrir video</button>
+        <button id="ex-save" class="btn primary" type="button" hidden>Guardar video</button>
+        <button id="ex-show" class="btn" type="button" hidden>Mostrar en la carpeta</button>
+        <button id="ex-close" class="btn ghost" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="export-setup" hidden role="dialog" aria-modal="true" aria-labelledby="xs-title">
+  <div class="sheet">
+    <h3 id="xs-title">Exportar video</h3>
+    <div class="field"><span class="flabel">Resolución</span><div class="opt-grid" id="xs-res"></div></div>
+    <div class="field"><span class="flabel">Codificación</span><div class="enc-list" id="xs-enc"></div></div>
+    <p class="xs-dest" id="xs-dest"></p>
+    <div class="row">
+      <button id="xs-go" class="btn primary" type="button">Exportar</button>
+      <button id="xs-cancel" class="btn ghost" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="confirm-modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="cf-title">
+  <div class="sheet">
+    <h3 id="cf-title"></h3>
+    <p id="cf-text" class="muted"></p>
+    <div class="row">
+      <button id="cf-ok" class="btn primary" type="button"></button>
+      <button id="cf-cancel" class="btn ghost" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="lib/textdraw.js"></script>
+<script src="lib/splitting.js"></script>
+<script src="lib/reframe.js"></script>
+<script src="lib/effects.js"></script>
+<script src="lib/sharp-ops.js"></script>
+<script src="app.js"></script>
+<script src="clips.js"></script>
+<script src="sharp.js"></script>
+</body>
+</html>

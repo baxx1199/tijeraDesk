@@ -1,0 +1,27 @@
+{
+  "name": "tijera",
+  "productName": "Tijera",
+  "version": "0.9.1",
+  "description": "Editor de video de escritorio con subtítulos automáticos locales",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test:asr": "node scripts/test-asr.mjs",
+    "package": "electron-packager . Tijera --platform=win32 --arch=x64 --out=dist --overwrite --asar.unpackDir=\"{node_modules/onnxruntime-node,node_modules/@img,node_modules/ffmpeg-static,models,vendor}\" --ignore=\"^/dist\" --ignore=\"^/scripts/test-asr\" --ignore=\"/.cache/\" --ignore=\"/node_modules/onnxruntime-web/\" --ignore=\"/onnxruntime-node/bin/napi-v6/(darwin|linux)\" --ignore=\"/onnxruntime-node/bin/napi-v6/win32/arm64\" --ignore=\".map$\" --ignore=\"/node_modules/@huggingface/transformers/(src|types)/\" --ignore=\"/node_modules/@img/sharp-(?!win32-x64)\" --ignore=\"^/tests\" --ignore=\"^/scripts/(bench-asr|worker-test|test-asr)\" --app-copyright=\"Tijera\"",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.135.0",
+    "@huggingface/transformers": "4.3.1",
+    "ffmpeg-static": "^5.3.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "44.9.0"
+  },
+  "allowScripts": {
+    "electron@44.9.0": true,
+    "ffmpeg-static@5.3.0": true
+  }
+}
